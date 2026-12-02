@@ -38,6 +38,7 @@ export class GameWorld {
     this.waveBannerTimer = startPlaying ? 1.5 : 0;
     this.shakeTimer = 0;
     this.deathReason = '';
+    this.paused = false;
     this.state = startPlaying ? 'play' : 'start';
 
     for (let i = 0; i < 3; i++) {
@@ -104,7 +105,7 @@ export class GameWorld {
       }
     }
 
-    if (this.state !== 'play') return;
+    if (this.state !== 'play' || this.paused) return;
 
     const p = this.player;
     const move = input.getMoveVector(p.x, p.y);

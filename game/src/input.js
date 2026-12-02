@@ -42,6 +42,8 @@ export class InputController {
       this.onAction('restart');
     } else if (code === 'KeyM') {
       this.onAction('toggle_mute');
+    } else if (code === 'KeyP') {
+      this.onAction('toggle_pause');
     }
   }
 

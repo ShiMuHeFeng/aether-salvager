@@ -23,6 +23,14 @@ const input = new InputController(canvas, (action) => {
   sound.unlock();
   if (action === 'toggle_mute') {
     sound.muted = !sound.muted;
+    announce(sound.muted ? 'Sound off' : 'Sound on');
+    return;
+  }
+  if (action === 'toggle_pause') {
+    if (world.state === 'play') {
+      world.paused = !world.paused;
+      announce(world.paused ? 'Game paused' : 'Game resumed');
+    }
     return;
   }
   if (action === 'restart') {

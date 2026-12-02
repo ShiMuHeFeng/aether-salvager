@@ -1,4 +1,5 @@
 // Canvas 2D renderer for Aether Salvager: crisp HUD, high-contrast entities, and overlays.
+import { sound } from './audio.js';
 import { CONFIG } from './config.js';
 
 export class GameRenderer {
@@ -54,6 +55,10 @@ export class GameRenderer {
       this.drawStartOverlay(ctx);
     } else if (world.state === 'gameover') {
       this.drawGameOverOverlay(ctx, world);
+    } else if (world.paused) {
+      this.drawPausedOverlay(ctx);
+    } else if (world.wave > 1 && world.waveBannerTimer > 0) {
+      this.drawWaveClearBanner(ctx, world);
     }
 
     ctx.restore();
@@ -257,6 +262,15 @@ export class GameRenderer {
     ctx.fillStyle = world.player.energy >= CONFIG.DASH_COST ? CONFIG.COLORS.shipDash : '#64748b';
     ctx.fillRect(130, 29, 120 * (world.player.energy / CONFIG.ENERGY_MAX), 12);
 
+    // Sound status
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.fillStyle = sound.muted ? CONFIG.COLORS.danger : CONFIG.COLORS.hudMuted;
+    ctx.fillText(sound.muted ? 'SOUND OFF' : 'SOUND ON', 275, 20);
+    ctx.fillStyle = CONFIG.COLORS.hudMuted;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText('[M] MUTE  [P] PAUSE', 275, 40);
+
     // Top-center: Score & Combo
     ctx.textAlign = 'center';
     ctx.fillStyle = CONFIG.COLORS.hudMuted;
@@ -280,6 +294,30 @@ export class GameRenderer {
     ctx.fillStyle = CONFIG.COLORS.accent;
     ctx.font = 'bold 22px system-ui, sans-serif';
     ctx.fillText(`WAVE ${world.wave}`, CONFIG.WIDTH - 24, 45);
+  }
+
+  drawWaveClearBanner(ctx, world) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, world.waveBannerTimer);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = CONFIG.COLORS.gold;
+    ctx.font = 'bold 44px system-ui, sans-serif';
+    ctx.fillText(`WAVE ${world.wave - 1} CLEAR!`, CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 - 20);
+    ctx.restore();
+  }
+
+  drawPausedOverlay(ctx) {
+    ctx.fillStyle = 'rgba(4, 6, 13, 0.55)';
+    ctx.fillRect(0, 56, CONFIG.WIDTH, CONFIG.HEIGHT - 56);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = CONFIG.COLORS.hudText;
+    ctx.font = 'bold 52px system-ui, sans-serif';
+    ctx.fillText('PAUSED', CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2);
+
+    ctx.fillStyle = CONFIG.COLORS.hudMuted;
+    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillText('Press P to resume', CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 40);
   }
 
   drawStartOverlay(ctx) {
